@@ -487,6 +487,107 @@ class JsonRepairTest {
             List<?> result = (List<?>) JsonRepair.loads(input);
             assertEquals(2, result.size());
         }
+
+        // ==================== Bracket mismatch & mixed bracket scenarios ====================
+
+        @Test
+        @DisplayName("nested array-in-object closed with mismatched }]")
+        void arrayInObjectMismatchedClosing() {
+            String input = "{\"arr\": [1, 2]}]";
+            Map<?, ?> result = (Map<?, ?>) JsonRepair.loads(input);
+            assertEquals(2, ((List<?>) result.get("arr")).size());
+        }
+
+        @Test
+        @DisplayName("nested object-in-array closed with mismatched ]}")
+        void objectInArrayMismatchedClosing() {
+            String input = "[{\"key\": \"value\"}]";
+            List<?> result = (List<?>) JsonRepair.loads(input);
+            assertEquals(1, result.size());
+        }
+
+        @Test
+        @DisplayName("deeply nested brackets all mismatched closing")
+        void deeplyNestedMismatchedClosing() {
+            String input = "{\"a\": [1, {\"b\": 2}]]}";
+            Map<?, ?> result = (Map<?, ?>) JsonRepair.loads(input);
+            List<?> arr = (List<?>) result.get("a");
+            assertEquals(2, arr.size());
+        }
+
+        @Test
+        @DisplayName("array-in-object closed with brace instead of bracket")
+        void arrayInObjectClosedWithBrace() {
+            String input = "{\"arr\": [1, 2]}";
+            Map<?, ?> result = (Map<?, ?>) JsonRepair.loads(input);
+            assertEquals(2, ((List<?>) result.get("arr")).size());
+        }
+
+        @Test
+        @DisplayName("object-in-array bracket swapped with brace")
+        void objectInArrayBracketSwapped() {
+            String input = "[{\"key\": 1}]";
+            List<?> result = (List<?>) JsonRepair.loads(input);
+            assertEquals(1, result.size());
+        }
+
+        @Test
+        @DisplayName("triple nesting with mixed mismatched closings")
+        void tripleNestingMixedMismatch() {
+            String input = "{\"outer\": {\"inner\": [1, 2]]}}";
+            Map<?, ?> result = (Map<?, ?>) JsonRepair.loads(input);
+            Map<?, ?> inner = (Map<?, ?>) result.get("outer");
+            assertEquals(2, ((List<?>) inner.get("inner")).size());
+        }
+
+        @Test
+        @DisplayName("object-in-array missing closing bracket on inner object")
+        void objectInArrayMissingInnerClosing() {
+            String input = "[{\"key\": \"value\"}";
+            List<?> result = (List<?>) JsonRepair.loads(input);
+            assertEquals(1, result.size());
+        }
+
+        @Test
+        @DisplayName("array-in-object missing closing brace on outer")
+        void arrayInObjectMissingOuterClosing() {
+            String input = "{\"arr\": [1, 2]";
+            Map<?, ?> result = (Map<?, ?>) JsonRepair.loads(input);
+            assertEquals(2, ((List<?>) result.get("arr")).size());
+        }
+
+        @Test
+        @DisplayName("multiple array elements with mixed bracket closings")
+        void multipleArrayElementsMixedBrackets() {
+            String input = "[{\"a\": 1}, {\"b\": 2}]";
+            List<?> result = (List<?>) JsonRepair.loads(input);
+            assertEquals(2, result.size());
+        }
+
+        @Test
+        @DisplayName("mixed bracket types in array values")
+        void mixedBracketTypesInArray() {
+            String input = "[{\"list\": [1, 2]}, [3, {\"nested\": true}]]";
+            List<?> result = (List<?>) JsonRepair.loads(input);
+            assertEquals(2, result.size());
+        }
+
+        @Test
+        @DisplayName("empty nested structures with mismatched closings")
+        void emptyNestedMismatched() {
+            String input = "{\"arr\": [], \"obj\": {}}";
+            Map<?, ?> result = (Map<?, ?>) JsonRepair.loads(input);
+            assertEquals(0, ((List<?>) result.get("arr")).size());
+            assertEquals(0, ((Map<?, ?>) result.get("obj")).size());
+        }
+
+        @Test
+        @DisplayName("array-in-object-in-array closed with extra mismatched brackets")
+        void complexNestedMismatched() {
+            String input = "[{\"arr\": [1, 2]}]]";
+            List<?> result = (List<?>) JsonRepair.loads(input);
+            assertEquals(1, result.size());
+        }
     }
 
     // ================================================================
