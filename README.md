@@ -45,17 +45,46 @@ mvn package
 
 ### Basic repair
 
+The simplest approach:
+
 ```java
 import com.jsonrepair.JsonRepair;
 
-// Repair and get JSON string
-String result = (String) JsonRepair.repairJson("{\"key\": \"value\"", false, false, false, false, false);
+// Like json.loads() — returns the decoded Java object directly
+Map<?, ?> obj = (Map<?, ?>) JsonRepair.loads("{'key': 'value'}");
+```
 
-// Repair and get decoded objects
+For finer control, use `repairJson`:
+
+```java
+Object result = JsonRepair.repairJson(jsonStr, returnObjects, skipJsonLoads, logging, streamStable, strict);
+```
+
+Parameters:
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `jsonStr` | `String` | The JSON string to repair |
+| `returnObjects` | `boolean` | `true` returns decoded Java objects (Map/List), `false` returns a repaired JSON string |
+| `skipJsonLoads` | `boolean` | `true` skips the initial valid-JSON check and goes straight to repair |
+| `logging` | `boolean` | `true` returns a repair log alongside the result (return type is `List<Object>`, item 0 = result, item 1 = log) |
+| `streamStable` | `boolean` | `true` keeps results stable as incremental input arrives (for streaming) |
+| `strict` | `boolean` | `true` throws on structural problems instead of repairing |
+
+Common patterns:
+
+```java
+// Return a JSON string (all false)
+String json = (String) JsonRepair.repairJson("{\"key\": \"value\"", false, false, false, false, false);
+
+// Return Java objects
 Map<?, ?> obj = (Map<?, ?>) JsonRepair.repairJson("{'key': 'value'}", true, false, false, false, false);
 
-// Drop-in replacement for json.loads()
-Map<?, ?> obj = (Map<?, ?>) JsonRepair.loads("{key: 'value'}");
+// Strict mode: throw on structural issues
+JsonRepair.repairJson(badJson, true, false, false, false, true);
+
+// Streaming stable: for partial JSON from LLM streaming output
+Object result = JsonRepair.repairJson(streamPartialJson, true, false, false, true, false);
 ```
 
 ### Repair from file
